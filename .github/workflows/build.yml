@@ -1,0 +1,89 @@
+# Builds the firmware for the CLT 3-50 and the CLT 3-45.
+# Every push to main gets the next version (v1.0.0, v1.0.1, ...) and a pre-release with both HEX files.
+# A release becomes stable only by hand: Actions > Build firmware > Run workflow, enter the tag.
+name: Build firmware
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      stable_tag:
+        description: "Release tag to mark as stable (for example v1.0.3)"
+        required: true
+
+permissions:
+  contents: write
+
+# one release at a time, so two pushes never get the same version
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Next version
+        id: ver
+        run: |
+          last=$(git tag -l 'v*.*.*' --sort=-v:refname | head -n1)
+          if [ -z "$last" ]; then
+            next=v1.0.0
+          else
+            IFS=. read -r major minor patch <<< "${last#v}"
+            next="v$major.$minor.$((patch + 1))"
+          fi
+          echo "tag=$next" >> "$GITHUB_OUTPUT"
+          echo "Version: $next"
+
+      - uses: arduino/setup-arduino-cli@v2
+
+      - name: Install core and libraries
+        run: |
+          arduino-cli core update-index
+          arduino-cli core install arduino:avr
+          arduino-cli lib install "Adafruit NeoPixel"
+
+      - name: Build CLT 3-50 and CLT 3-45
+        env:
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          # arduino-cli needs the folder to have the same name as the .ino file
+          mkdir -p sketch/CLT3-50_V_1_1 out
+          cp *.ino *.h *.cpp sketch/CLT3-50_V_1_1/
+          echo "#define FW_VERSION \"$TAG\"" > sketch/CLT3-50_V_1_1/Version.h
+          for model in 350 345; do
+            name="CLT3-${model#3}"
+            arduino-cli compile --fqbn arduino:avr:uno \
+              --build-property "compiler.cpp.extra_flags=-DCLOCK_MODEL=$model" \
+              --output-dir "build/$model" sketch/CLT3-50_V_1_1
+            cp "build/$model/CLT3-50_V_1_1.ino.hex" "out/${name}_${TAG}.hex"
+          done
+          ls -l out
+
+      - name: Create pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.ver.outputs.tag }}
+        run: |
+          gh release create "$TAG" out/*.hex \
+            --target "$GITHUB_SHA" \
+            --title "$TAG" \
+            --prerelease \
+            --generate-notes
+
+  promote:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mark release as stable
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.stable_tag }}
+        run: gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --prerelease=false --latest

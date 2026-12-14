@@ -190,10 +190,11 @@
 #endif
 
 
+#include "Version.h"
 #if CLOCK_MODEL == 345
-#define FIRMWARE_VERSION "CLT 3-45 V1.1"
+#define FIRMWARE_VERSION "CLT 3-45 " FW_VERSION
 #else
-#define FIRMWARE_VERSION "CLT 3-50 V1.1"
+#define FIRMWARE_VERSION "CLT 3-50 " FW_VERSION
 #endif
 
 /*

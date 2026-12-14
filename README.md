@@ -55,7 +55,7 @@ In `Configuration.h`, set the line to your model:
 ```
 
 Any other value stops the build with an error. The serial output at startup shows the model in the
-firmware version (`CLT 3-50 V1.1` or `CLT 3-45 V1.1`).
+firmware version, for example `CLT 3-45 v1.0.3` (`dev` for a local build).
 
 Check after the first upload: the time words must light up correctly, and between two 5-minute
 steps one more corner LED must light up each minute. If other letters light up, the wrong model is set.
@@ -64,6 +64,21 @@ The settings in EEPROM are the same for both models, so you can switch the model
 
 The firmware uses about 94 % of the flash memory. To free space, disable the languages you do not need
 (`ENABLE_LANGUAGE_*` in `Configuration.h`).
+
+## Releases
+
+The workflow `.github/workflows/build.yml` builds the firmware for both models with `arduino-cli`
+on every push to `main`:
+
+- Each push gets the next version: the first is `v1.0.0`, then `v1.0.1`, `v1.0.2`, and so on.
+  The workflow creates the git tag and writes the version into the firmware (`Version.h`).
+- The release contains one HEX file per model, for example `CLT3-50_v1.0.3.hex` and `CLT3-45_v1.0.3.hex`.
+  Flash it with XLoader or avrdude (board Arduino Uno).
+- Every new release is a **pre-release**. It becomes stable only by hand: on GitHub open
+  **Actions > Build firmware > Run workflow** and enter the tag, or run
+  `gh release edit v1.0.3 --prerelease=false --latest`.
+- For a new minor or major version, push a tag such as `v1.1.0` by hand. The next push then continues
+  with `v1.1.1`.
 
 ## Operation
 
@@ -198,6 +213,8 @@ sh review/run_tests.sh
 |---|---|
 | `CLT3-50_V_1_1.ino` | Main program: pins, modes, menu, buttons, remote control |
 | `Configuration.h` | Compile-time settings |
+| `Version.h` | Firmware version (set by the build workflow) |
+| `.github/workflows/build.yml` | Builds both models and creates the releases |
 | `MyDCF77.*`, `DCF77Helper.*` | DCF77 decoder and plausibility check |
 | `MyRTC.*`, `TimeStamp.*` | Real-time clock and time calculations |
 | `LedDriver*.*`, `Transitions.*`, `Colors.h` | NeoPixel output, transitions, colours |
