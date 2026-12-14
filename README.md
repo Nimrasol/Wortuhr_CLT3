@@ -7,7 +7,7 @@ automatically by the DCF77 radio time signal.
 
 Based on the Qlockthree firmware by Christian Aschoff, Andreas Mueller and Manuel Bracher.
 Reworked in 2026: new DCF77 decoder, DCF77 reception menu, safer RTC and settings handling,
-host tests. Support for other boards and LED types was removed. Change log: `CODE_REVIEW.md`.
+host tests. Support for other boards and LED types was removed. Change log: [docs/CODE_REVIEW.md](docs/CODE_REVIEW.md).
 
 > **📘 Full manual:** [docs/MANUAL.md](docs/MANUAL.md) describes hardware, build and flashing, operation,
 > the menus, DCF77 reception, configuration, troubleshooting and the source structure, with diagrams.
@@ -29,7 +29,7 @@ What the photos show:
 - **Controller board:** the CLT board at the left edge, with the ATmega328P, the buttons and the light sensor. The DS1307, IR and Bluetooth parts are on this board; the photos do not show them clearly enough to name each one.
 - **Power:** the DC connector at the bottom edge.
 
-**Firmware fit:** The firmware is built for this layout. `LedDriverNeoPixel.cpp` defines 115 pixels (110 letter LEDs, 4 corner LEDs, 1 alarm LED at pixel 114), the strip is driven as RGBW (`NEO_GRBW`), and the DCF77 and SQW status LEDs are enabled. The photos match the 110-LED matrix and the four corner LEDs. The alarm LED (pixel 114) is not clearly visible in the photos, so the photos alone do not confirm that LED. The firmware default is `CLOCK_MODEL 350` (CLT 3-50); the photos do not show whether the clock is a 3-50 or a 3-45.
+**Firmware fit:** The firmware is built for this layout. `src/display/LedDriverNeoPixel.cpp` defines 115 pixels (110 letter LEDs, 4 corner LEDs, 1 alarm LED at pixel 114), the strip is driven as RGBW (`NEO_GRBW`), and the DCF77 and SQW status LEDs are enabled. The photos match the 110-LED matrix and the four corner LEDs. The alarm LED (pixel 114) is not clearly visible in the photos, so the photos alone do not confirm that LED. The firmware default is `CLOCK_MODEL 350` (CLT 3-50); the photos do not show whether the clock is a 3-50 or a 3-45.
 
 | Part | Pin |
 |---|---|
@@ -187,34 +187,39 @@ On Linux or WSL:
 
 ```sh
 sudo apt install g++ gcc-avr avr-libc arduino-core-avr
-sh review/run_tests.sh
+sh test/run_tests.sh
 ```
 
-- `review/replay.cpp`: host test with the original code of the DCF77 decoder, the plausibility check,
+- `test/replay.cpp`: host test with the original code of the DCF77 decoder, the plausibility check,
   the calendar, the night window, the RTC register check and the light sensor scaling. It simulates noise, dimmed LEDs,
   missing pulses and invalid telegrams.
-- `review/ledmap_test.cpp`: checks for both clock models that every letter, corner and the alarm LED
-  has its own LED in the strip (`LedMap.h`).
-- The build workflow runs these host tests before every release (`NO_AVR=1 sh review/run_tests.sh`).
-- `review/avr/build.sh`: builds the firmware with avr-g++ for the ATmega328P and prints flash and RAM use.
+- `test/ledmap_test.cpp`: checks for both clock models that every letter, corner and the alarm LED
+  has its own LED in the strip (`src/display/LedMap.h`).
+- The build workflow runs these host tests before every release (`NO_AVR=1 sh test/run_tests.sh`).
+- `test/avr/build.sh`: builds the firmware with avr-g++ for the ATmega328P and prints flash and RAM use.
   The NeoPixel library is only a stub there, so the real firmware is about 1 KB larger.
   `run_tests.sh` builds it twice: once for the CLT 3-50 and once with `CLOCK_MODEL=345`.
-- `review/dcf_sim.py`: Python model of the decoder for more noise scenarios (`python3 review/dcf_sim.py`).
+- `test/dcf_sim.py`: Python model of the decoder for more noise scenarios (`python3 test/dcf_sim.py`).
 
 ## Files
 
-| File | Content |
-|---|---|
-| `Wortuhr_CLT3.ino` | Main program: pins, modes, menu, buttons, remote control |
-| `Configuration.h` | Compile-time settings |
-| `Version.h` | Firmware version (set by the build workflow) |
-| `.github/workflows/build.yml` | Builds both models and creates the releases |
-| `MyDCF77.*`, `DCF77Helper.*` | DCF77 decoder and plausibility check |
-| `MyRTC.*`, `TimeStamp.*` | Real-time clock and time calculations |
-| `LedDriver*.*`, `LedMap.h`, `Transitions.*`, `Colors.h` | NeoPixel output, transitions, colours |
-| `Renderer.*`, `Woerter_*.h`, `Staben.h`, `Zahlen.h` | Words, letters and digits for each language |
-| `Settings.*` | Settings stored in EEPROM |
-| `LDR.*`, `Button.*` | Light sensor and buttons |
-| `MyIRremote*`, `IRTranslator*` | IR receiver and remote control codes |
-| `Alarm.*`, `Effects.*`, `Event*` | Optional features, disabled by default |
-| `review/` | Tests and build check |
+```text
+Wortuhr_CLT3.ino      main program: pins, modes, menu, buttons, remote control
+Configuration.h       compile-time settings (clock model, languages, DCF77, light sensor, ...)
+Version.h             firmware version (set by the build workflow)
+src/
+  core/               modes, settings stored in EEPROM, debug output
+  time/               real-time clock, time calculations, DCF77 decoder and plausibility check
+  display/            NeoPixel driver, LED map, word renderer, transitions, colours, letters, digits
+    words/            word layout of each language (Woerter_*.h)
+  input/              buttons, light sensor, IR receiver, remote control codes
+  extras/             optional features: alarm, events, effects (disabled by default)
+test/                 host tests, build check, decoder simulation
+  stubs/              Arduino, Wire and EEPROM stand-ins for the host tests
+  avr/                avr-g++ build check
+docs/                 manual, diagrams, photos, change log (CODE_REVIEW.md)
+.github/workflows/    build and release workflow
+```
+
+The Arduino IDE compiles everything in `src/` automatically. `Wortuhr_CLT3.ino` and `Configuration.h`
+stay in the top folder.

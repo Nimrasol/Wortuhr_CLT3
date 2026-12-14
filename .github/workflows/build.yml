@@ -32,7 +32,7 @@ jobs:
           fetch-depth: 0
 
       - name: Host tests
-        run: NO_AVR=1 sh review/run_tests.sh
+        run: NO_AVR=1 sh test/run_tests.sh
 
       - name: Next version
         id: ver

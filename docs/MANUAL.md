@@ -230,14 +230,14 @@ On Linux or WSL:
 
 ```sh
 sudo apt install g++ gcc-avr avr-libc arduino-core-avr
-sh review/run_tests.sh
+sh test/run_tests.sh
 ```
 
-- `review/replay.cpp`: host test of the DCF77 decoder, plausibility check, calendar, night window and RTC
+- `test/replay.cpp`: host test of the DCF77 decoder, plausibility check, calendar, night window and RTC
   register check, with noise, dimmed LEDs, missing pulses and invalid telegrams.
-- `review/avr/build.sh`: builds for the ATmega328P with avr-g++ and prints flash and RAM use. The NeoPixel
+- `test/avr/build.sh`: builds for the ATmega328P with avr-g++ and prints flash and RAM use. The NeoPixel
   library is a stub there, so the real firmware is about 1 KB larger. `run_tests.sh` builds both models.
-- `review/dcf_sim.py`: Python model of the decoder for more noise scenarios (`python3 review/dcf_sim.py`).
+- `test/dcf_sim.py`: Python model of the decoder for more noise scenarios (`python3 test/dcf_sim.py`).
 
 ## 12. Troubleshooting
 
@@ -258,18 +258,23 @@ sh review/run_tests.sh
 
 *Figure 4. The main source files grouped by function. Lines show grouping, not calls. The optional and test files are grouped at the end.*
 
-| File | Content |
-|---|---|
-| `Wortuhr_CLT3.ino` | Main program: pins, modes, menu, buttons, remote control |
-| `Configuration.h` | Compile-time settings |
-| `Version.h` | Firmware version (set by the build workflow) |
-| `.github/workflows/build.yml` | Builds both models and creates the releases |
-| `MyDCF77.*`, `DCF77Helper.*` | DCF77 decoder and plausibility check |
-| `MyRTC.*`, `TimeStamp.*` | Real-time clock and time calculations |
-| `LedDriver*.*`, `LedMap.h`, `Transitions.*`, `Colors.h` | NeoPixel output, transitions, colours |
-| `Renderer.*`, `Woerter_*.h`, `Staben.h`, `Zahlen.h` | Words, letters and digits for each language |
-| `Settings.*` | Settings stored in EEPROM |
-| `LDR.*`, `Button.*` | Light sensor and buttons |
-| `MyIRremote*`, `IRTranslator*` | IR receiver and remote control codes |
-| `Alarm.*`, `Effects.*`, `Event*` | Optional features, disabled by default |
-| `review/` | Tests and build check |
+```text
+Wortuhr_CLT3.ino      main program: pins, modes, menu, buttons, remote control
+Configuration.h       compile-time settings (clock model, languages, DCF77, light sensor, ...)
+Version.h             firmware version (set by the build workflow)
+src/
+  core/               modes, settings stored in EEPROM, debug output
+  time/               real-time clock, time calculations, DCF77 decoder and plausibility check
+  display/            NeoPixel driver, LED map, word renderer, transitions, colours, letters, digits
+    words/            word layout of each language (Woerter_*.h)
+  input/              buttons, light sensor, IR receiver, remote control codes
+  extras/             optional features: alarm, events, effects (disabled by default)
+test/                 host tests, build check, decoder simulation
+  stubs/              Arduino, Wire and EEPROM stand-ins for the host tests
+  avr/                avr-g++ build check
+docs/                 manual, diagrams, photos, change log (CODE_REVIEW.md)
+.github/workflows/    build and release workflow
+```
+
+The Arduino IDE compiles everything in `src/` automatically. `Wortuhr_CLT3.ino` and `Configuration.h`
+stay in the top folder.

@@ -168,24 +168,24 @@
 #include <EEPROM.h>
 #include <SPI.h>
 #include "Configuration.h"
-#include "LedDriverNeoPixel.h"
-#include "IRTranslator.h"
-#include "IRTranslatorCLT.h"
-#include "MyIRremote.h"
-#include "MyRTC.h"
-#include "MyDCF77.h"
-#include "Button.h"
-#include "LDR.h"
-#include "DCF77Helper.h"
-#include "Renderer.h"
-#include "Staben.h"
-#include "Alarm.h"
-#include "Settings.h"
-#include "Zahlen.h"
-#include "Modes.h"
+#include "src/display/LedDriverNeoPixel.h"
+#include "src/input/IRTranslator.h"
+#include "src/input/IRTranslatorCLT.h"
+#include "src/input/MyIRremote.h"
+#include "src/time/MyRTC.h"
+#include "src/time/MyDCF77.h"
+#include "src/input/Button.h"
+#include "src/input/LDR.h"
+#include "src/time/DCF77Helper.h"
+#include "src/display/Renderer.h"
+#include "src/display/Staben.h"
+#include "src/extras/Alarm.h"
+#include "src/core/Settings.h"
+#include "src/display/Zahlen.h"
+#include "src/core/Modes.h"
 
 #ifdef EVENTS
-#include "Events.h"
+#include "src/extras/Events.h"
 #endif
 
 
@@ -203,7 +203,7 @@
    Default: ausgeschaltet
 */
 // #define DEBUG
-#include "Debug.h"
+#include "src/core/Debug.h"
 // Die Geschwindigkeit der seriellen Schnittstelle. Default: 57600. Die Geschwindigkeit brauchen wir immer,
 // da auch ohne DEBUG Meldungen ausgegeben werden!
 #define SERIAL_SPEED 57600
