@@ -36,9 +36,7 @@
 
 MyDCF77::MyDCF77(byte signalPin, byte statusLedPin) : TimeStamp(0, 0, 0, 0, 0, 0) {
     _signalPin = signalPin;
-#ifndef MYDCF77_SIGNAL_IS_ANALOG
     pinMode(_signalPin, INPUT);
-#endif
     _statusLedPin = statusLedPin;
     pinMode(_statusLedPin, OUTPUT);
     digitalWrite(_statusLedPin, LOW);
@@ -88,11 +86,7 @@ void MyDCF77::statusLed(boolean on) {
 }
 
 boolean MyDCF77::signal(boolean signalIsInverted) {
-#ifdef MYDCF77_SIGNAL_IS_ANALOG
-    boolean val = analogRead(_signalPin) > MYDCF77_ANALOG_SIGNAL_TRESHOLD;
-#else
     boolean val = (digitalRead(_signalPin) == HIGH);
-#endif
     return signalIsInverted ? !val : val;
 }
 

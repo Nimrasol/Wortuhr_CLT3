@@ -57,10 +57,6 @@
 // Automatischer Rücksprung von Abschalt-/Einschaltzeit zu EXT_MODE_NIGHT_OFF/EXT_MODE_NIGHT_ON 
 #define FALL_BACK_TIME_NIGHT_MODE 10
 
-// Schaltet für jede Eckled und das Alarmsymbol (Glockensymbol) nur die dazu passende Kathode und
-// nicht immer alle ein. Dies verhindert das Glimmen bei richtiger Verdrahtung. Funktioniert noch nicht. (Standard: ausgeschaltet)
-//#define USE_INDIVIDUAL_CATHODES
-
 // Beim Einschalten leuchten alle LEDs während 5s
 #define LED_TEST_INTRO_ENABLED
 
@@ -91,12 +87,9 @@
 #define ENABLE_SQW_LED
 
 /*
- * Hardware: CLT-Platine mit NeoPixel-Streifen (Pinbelegung im Sketch).
+ * Hardware: CLT-Platine mit RGBW-NeoPixel-Streifen (SK6812, Pinbelegung im Sketch).
  * Die Treiber fuer andere Platinen und LED-Typen wurden entfernt.
  */
-//#define RGB_LEDS
-#define RGBW_LEDS
-//#define MATRIX_XXL
 
 /*
  * Clock model: 350 = CLT 3-50, 345 = CLT 3-45.
@@ -142,12 +135,6 @@
 #define BUTTON_TRESHOLD 300
 
 // ------------------ DCF77-Empfaenger ---------------------
-/*
- * Bei einer Verwendung eines analogen Pins die naechsten zwei Zeilen einkommentieren.
- * Default: ausgeschaltet
- */
-// #define MYDCF77_SIGNAL_IS_ANALOG
-// #define MYDCF77_ANALOG_SIGNAL_TRESHOLD 600
 /*
  * Die Telegrammlaenge (Bits 0..58).
  */

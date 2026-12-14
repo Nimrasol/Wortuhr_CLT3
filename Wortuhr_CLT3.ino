@@ -168,7 +168,6 @@
 #include <EEPROM.h>
 #include <SPI.h>
 #include "Configuration.h"
-#include "LedDriver.h"
 #include "LedDriverNeoPixel.h"
 #include "IRTranslator.h"
 #include "IRTranslatorCLT.h"
@@ -402,8 +401,6 @@ void setup() {
   ledDriver.clearData();
   // und Inhalt des Bildspeichers loeschen
   renderer.clearScreenBuffer(matrix);
-  // wir brauchen nur 10 Zeilen...
-  ledDriver.setLinesToWrite(10);
 
   // starte Wire-Library als I2C-Bus Master
   Wire.begin();
@@ -882,7 +879,6 @@ void loop() {
             break;
         }
         break;
-#if defined(RGB_LEDS) || defined(RGBW_LEDS)
       case EXT_MODE_COLOR:
         renderer.clearScreenBuffer(matrix);
         if (settings.getColor() <= color_single_max) {
@@ -908,7 +904,6 @@ void loop() {
           matrix[5 + i] |= pgm_read_byte_near(&(ziffernB[settings.getColorChangeRate() % 10][i])) << 5;
         }
         break;
-#endif
       case EXT_MODE_JUMP_TIMEOUT:
         renderer.clearScreenBuffer(matrix);
         renderer.setMenuText("FB", Renderer::TEXT_POS_TOP, matrix);
@@ -1473,14 +1468,8 @@ void hourPlusPressed() {
         settings.setTransitionMode(Settings::TRANSITION_MODE_MAX - 1);
       } else {
         settings.setTransitionMode(settings.getTransitionMode() - 1);
-#if !defined(RGB_LEDS) && !defined(RGBW_LEDS)
-        if (settings.getTransitionMode() == Settings::TRANSITION_MODE_MATRIX) {
-          settings.setTransitionMode(settings.getTransitionMode() - 1);
-        }
-#endif
       }
       break;
-#if defined(RGB_LEDS) || defined(RGBW_LEDS)
     case EXT_MODE_COLOR:
       if (settings.getColor() == 0)
       {
@@ -1496,7 +1485,6 @@ void hourPlusPressed() {
         settings.setColorChangeRate(settings.getColorChangeRate() - 1);
       }
       break;
-#endif
     case EXT_MODE_JUMP_TIMEOUT:
       if (settings.getJumpToNormalTimeout() > 0) {
         settings.setJumpToNormalTimeout(settings.getJumpToNormalTimeout() - 1);
@@ -1597,14 +1585,8 @@ void minutePlusPressed() {
         settings.setTransitionMode(0);
       } else {
         settings.setTransitionMode(settings.getTransitionMode() + 1);
-#if !defined(RGB_LEDS) && !defined(RGBW_LEDS)
-        if (settings.getTransitionMode() == Settings::TRANSITION_MODE_MATRIX) {
-          settings.setTransitionMode(settings.getTransitionMode() + 1);
-        }
-#endif
       }
       break;
-#if defined(RGB_LEDS) || defined(RGBW_LEDS)
     case EXT_MODE_COLOR:
       if (settings.getColor() == color_max)
       {
@@ -1623,7 +1605,6 @@ void minutePlusPressed() {
         settings.setColorChangeRate(settings.getColorChangeRate() + 1);
       }
       break;
-#endif
     case EXT_MODE_JUMP_TIMEOUT:
       if (settings.getJumpToNormalTimeout() < 99) {
         settings.setJumpToNormalTimeout(settings.getJumpToNormalTimeout() + 1);
@@ -1919,11 +1900,9 @@ void remoteAction(unsigned int irCode, IRTranslator* irTranslatorGeneric) {
         else{
           settings.setColor(irTranslatorGeneric->getColor());
         }
-#if defined(RGB_LEDS) || defined(RGBW_LEDS)
         if ( settings.getColor() > color_single_max){
           setMode(EXT_MODE_COLOR);
         }
-#endif
         ledDriver.resetWheelPos();
         break;
       case REMOTE_BUTTON_SAVE:
@@ -1954,7 +1933,7 @@ void remoteAction(unsigned int irCode, IRTranslator* irTranslatorGeneric) {
       case REMOTE_BUTTON_TIME_H_PLUS:
         if(mode == STD_MODE_NORMAL) {
         incDecHours(true);
-        } else if (mode > EXT_MODE_START) {
+        } else if (mode >= EXT_MODE_START) {
           hourPlusPressed();
         }
         break;
@@ -2002,11 +1981,9 @@ void remoteAction(unsigned int irCode, IRTranslator* irTranslatorGeneric) {
         case EXT_MODE_LDR_MODE:
           enableFallBackCounter(settings.getJumpToNormalTimeout());
           break;
-#if defined(RGB_LEDS) || defined(RGBW_LEDS)
         case EXT_MODE_COLOR:
           enableFallBackCounter(2);
           break;
-#endif
         default:
           disableFallBackCounter();
           break;

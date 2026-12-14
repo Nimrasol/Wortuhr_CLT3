@@ -79,7 +79,8 @@ up each minute between two 5-minute steps. If the wrong letters light up, the wr
 The settings in EEPROM are the same for both models, so switching the model keeps them.
 
 The firmware uses about 86 % of the flash memory. To free space, disable languages you do not need
-(`ENABLE_LANGUAGE_*`).
+(`ENABLE_LANGUAGE_*`). After changing `ENABLE_LANGUAGE_*`, choose the language
+again in the menu: the stored language is a number, and the numbers shift when languages are removed.
 
 ## 3. First start
 
@@ -198,7 +199,6 @@ All switches are in `Configuration.h`. Changing a switch needs a new upload. Set
 |---|---|
 | `CLOCK_MODEL` | `350` = CLT 3-50, `345` = CLT 3-45 |
 | `ENABLE_LANGUAGE_*` | Languages selectable in the menu |
-| `RGBW_LEDS` / `RGB_LEDS` | LED type (the firmware default is `RGBW_LEDS`) |
 | `DS1307` / `DS3231` | RTC type |
 | `REMOTE_NO_REMOTE`, `REMOTE_BLUETOOTH` | Remote control options |
 | `AUTO_JUMP_BLANK`, `AUTO_JUMP_BLANK_GAP_MINUTES` | Wake the display on DCF77 synchronisation (default gap 10 minutes) |
@@ -211,9 +211,10 @@ All switches are in `Configuration.h`. Changing a switch needs a new upload. Set
 
 ## 10. Releases and versions
 
-The workflow `.github/workflows/build.yml` builds both models with `arduino-cli` on every push to `main`.
+The workflow `.github/workflows/build.yml` builds both models with `arduino-cli` on every push to `main` that changes the firmware
+(changes only to `docs/` or `*.md` files build nothing).
 
-- Each push gets the next version, for example `v1.0.0`, then `v1.0.1`. The workflow creates the git tag
+- Each such push gets the next version, for example `v1.0.0`, then `v1.0.1`. The workflow creates the git tag
   and writes the version into `Version.h`.
 - Each release contains one HEX file per model, for example `CLT3-50_v1.0.3.hex` and
   `CLT3-45_v1.0.3.hex`. Flash it with XLoader or avrdude (board Arduino Uno).

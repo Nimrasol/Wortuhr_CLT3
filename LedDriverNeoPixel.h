@@ -24,10 +24,27 @@
 #define LED_DRIVER_NEOPIXEL_H
 
 #include "Arduino.h"
-#include "LedDriver.h"
 #include <Adafruit_NeoPixel.h>
+#include "Settings.h"
+#include "MyRTC.h"
+#include "Transitions.h"
+#include "Modes.h"
+#include "Configuration.h"
+#include "Colors.h"
 
-class LedDriverNeoPixel : public LedDriver {
+extern volatile byte helperSeconds;
+extern Mode mode;
+extern Settings settings;
+extern MyRTC rtc;
+extern bool evtActive;
+
+/* Dauer der Uebergaenge in loop()-Durchlaeufen */
+#define FADINGCOUNTERLOAD 100
+#define SLIDINGCOUNTERLOAD 525
+#define MATRIXCOUNTERLOAD 1400
+#define NORMALCOUNTERLOAD 1000
+
+class LedDriverNeoPixel {
   public:
     LedDriverNeoPixel(byte dataPin);
 
@@ -40,14 +57,25 @@ class LedDriverNeoPixel : public LedDriver {
     void setBrightness(byte brightnessInPercent);
     byte getBrightness();
 
-    void setLinesToWrite(byte linesToWrite);
-
     void shutDown();
     void wakeUp();
 
     void clearData();
 
+    void setPixelInScreenBuffer(byte x, byte y, word matrix[16]);
+    void resetWheelPos(void);
+    void demoTransition();
+
   private:
+    word _matrixOld[16];
+    word _matrixNew[16];
+    word _matrixOverlay[16];
+    byte _wheelPos;
+    unsigned long _lastColorUpdate;
+    boolean _transitionCompleted;
+    uint16_t _transitionCounter;
+    boolean _demoTransition;
+
     byte _brightnessInPercent;
 
     boolean _dirty;

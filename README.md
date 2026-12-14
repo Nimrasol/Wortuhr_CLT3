@@ -29,7 +29,7 @@ What the photos show:
 - **Controller board:** the CLT board at the left edge, with the ATmega328P, the buttons and the light sensor. The DS1307, IR and Bluetooth parts are on this board; the photos do not show them clearly enough to name each one.
 - **Power:** the DC connector at the bottom edge.
 
-**Firmware fit:** The firmware is built for this layout. `LedDriverNeoPixel.cpp` defines 115 pixels (110 letter LEDs, 4 corner LEDs, 1 alarm LED at pixel 114), `Configuration.h` selects `RGBW_LEDS`, and the DCF77 and SQW status LEDs are enabled. The photos match the 110-LED matrix and the four corner LEDs. The alarm LED (pixel 114) is not clearly visible in the photos, so the photos alone do not confirm that LED. The firmware default is `CLOCK_MODEL 350` (CLT 3-50); the photos do not show whether the clock is a 3-50 or a 3-45.
+**Firmware fit:** The firmware is built for this layout. `LedDriverNeoPixel.cpp` defines 115 pixels (110 letter LEDs, 4 corner LEDs, 1 alarm LED at pixel 114), the strip is driven as RGBW (`NEO_GRBW`), and the DCF77 and SQW status LEDs are enabled. The photos match the 110-LED matrix and the four corner LEDs. The alarm LED (pixel 114) is not clearly visible in the photos, so the photos alone do not confirm that LED. The firmware default is `CLOCK_MODEL 350` (CLT 3-50); the photos do not show whether the clock is a 3-50 or a 3-45.
 
 | Part | Pin |
 |---|---|
@@ -82,14 +82,15 @@ steps one more corner LED must light up each minute. If other letters light up, 
 The settings in EEPROM are the same for both models, so you can switch the model without losing them.
 
 The firmware uses about 86 % of the flash memory. To free space, disable the languages you do not need
-(`ENABLE_LANGUAGE_*` in `Configuration.h`).
+(`ENABLE_LANGUAGE_*` in `Configuration.h`). After changing `ENABLE_LANGUAGE_*`, choose the language
+again in the menu: the stored language is a number, and the numbers shift when languages are removed.
 
 ## Releases
 
 The workflow `.github/workflows/build.yml` builds the firmware for both models with `arduino-cli`
-on every push to `main`:
+on every push to `main` that changes the firmware (changes only to `docs/` or `*.md` files build nothing):
 
-- Each push gets the next version: the first is `v1.0.0`, then `v1.0.1`, `v1.0.2`, and so on.
+- Each such push gets the next version: the first is `v1.0.0`, then `v1.0.1`, `v1.0.2`, and so on.
   The workflow creates the git tag and writes the version into the firmware (`Version.h`).
 - The release contains one HEX file per model, for example `CLT3-50_v1.0.3.hex` and `CLT3-45_v1.0.3.hex`.
   Flash it with XLoader or avrdude (board Arduino Uno).
@@ -171,7 +172,6 @@ All switches are in `Configuration.h`. The most important ones:
 | Switch | Meaning |
 |---|---|
 | `ENABLE_LANGUAGE_*` | Languages selectable in the menu |
-| `RGBW_LEDS` / `RGB_LEDS` | LED type |
 | `CLOCK_MODEL` | Clock model: `350` = CLT 3-50, `345` = CLT 3-45 |
 | `DS1307` / `DS3231` | RTC type |
 | `REMOTE_NO_REMOTE`, `REMOTE_BLUETOOTH` | Remote control options |

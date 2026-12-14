@@ -1,11 +1,13 @@
 # Builds the firmware for the CLT 3-50 and the CLT 3-45.
-# Every push to main gets the next version (v1.0.0, v1.0.1, ...) and a pre-release with both HEX files.
+# Every push to main that changes the firmware gets the next version (v1.0.0, v1.0.1, ...) and a pre-release with both HEX files.
 # A release becomes stable only by hand: Actions > Build firmware > Run workflow, enter the tag.
 name: Build firmware
 
 on:
   push:
     branches: [main]
+    # docs and Markdown alone change no firmware: no new version for them
+    paths-ignore: ['docs/**', '**.md']
   workflow_dispatch:
     inputs:
       stable_tag:

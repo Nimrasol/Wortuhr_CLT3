@@ -4,6 +4,9 @@
 #include "DCF77Helper.h"
 #include "MyRTC.h"
 #include "LDR.h"
+#include "Settings.h"
+#include "Renderer.h"
+#include <EEPROM.h>
 #include <Wire.h>
 TwoWire Wire;
 uint8_t wireRegs[7];
@@ -12,6 +15,8 @@ uint8_t wireWritten[8];
 unsigned long nowUs;
 bool level;
 int analogValue;
+uint8_t eepromData[1024];
+EEPROMClass EEPROM;
 static int failures = 0;
 static int gJumpFrom = 1000;
 #define CHECK(c, msg) do { if (!(c)) { printf("FAIL: %s\n", msg); failures++; } else printf("ok:   %s\n", msg); } while (0)
@@ -176,6 +181,38 @@ int main() {
         CHECK(ldr.value() == 100, "LDR: nach zwei Tagen gibt Tageslicht wieder 100 %");
         analogValue = 200;
         CHECK(ldr.value() == LDR_MIN_PERCENT, "LDR: Dunkelheit gibt weiterhin die Mindesthelligkeit");
+    }
+
+    {
+        // Einstellungen: kaputter oder fremder EEPROM-Inhalt darf nur Defaults ergeben.
+        memset(eepromData, 0xFF, sizeof(eepromData));
+        Settings empty;
+        CHECK(empty.getLanguage() == 0 && empty.getBrightness() == 75 && empty.getColor() == color_white &&
+              empty.getNightModeTime(false)->getHours() == 3, "Settings: leeres EEPROM -> Defaults");
+
+        // gueltige Kennung, aber jeder Wert ausserhalb seines Bereichs
+        const uint8_t bad[18] = {0xCA, 7, 200, 2, 2, 0, 2, 2, 100, 9, 250, 9, 60, 24, 99, 99, 100, 11};
+        memcpy(eepromData, bad, sizeof(bad));
+        Settings broken;
+        CHECK(broken.getLanguage() == 0 && broken.getRenderCornersCw() && broken.getUseLdr() &&
+              broken.getBrightness() == 75 && !broken.getEnableAlarm() && !broken.getDcfSignalIsInverted() &&
+              broken.getTimeShift() == 0 && broken.getTransitionMode() == Settings::TRANSITION_MODE_NORMAL &&
+              broken.getColor() == color_white && broken.getNightModeTime(false)->getHours() == 3 &&
+              broken.getNightModeTime(true)->getMinutes() == 30 && broken.getJumpToNormalTimeout() == 5 &&
+              broken.getColorChangeRate() == 0, "Settings: Werte ausserhalb des Bereichs -> Defaults");
+
+        // gespeicherte Werte kommen unveraendert zurueck
+        broken.setLanguage(LANGUAGE_COUNT - 1);
+        broken.setBrightness(40);
+        broken.setColor(color_max);
+        broken.setTimeShift(-13);
+        broken.getNightModeTime(true)->set(45, 6, 0, 0, 0, 0);
+        broken.saveToEEPROM();
+        Settings loaded;
+        CHECK(loaded.getLanguage() == LANGUAGE_COUNT - 1 && loaded.getBrightness() == 40 &&
+              loaded.getColor() == color_max && loaded.getTimeShift() == -13 &&
+              loaded.getNightModeTime(true)->getHours() == 6 && loaded.getNightModeTime(true)->getMinutes() == 45,
+              "Settings: Speichern und Laden ergibt dieselben Werte");
     }
 
     printf("\n%s (%d Fehler)\n", failures ? "FEHLGESCHLAGEN" : "ALLE TESTS OK", failures);

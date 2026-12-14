@@ -205,14 +205,8 @@ void Effects::showAnimatedBitmap(byte animatedBitmap, byte duration, eColors col
 
 void Effects::writeToBuffer(word aMatrix[], unsigned int aDuration, eColors color)
 {
-#if defined(RGB_LEDS) || defined(RGBW_LEDS)
   ledDriver.writeScreenBufferToMatrix(aMatrix, true, color);
   delay(aDuration * RGB_SPEED_CORRECTION);
-#else
-  for (int i = 0; i < aDuration; i++) {
-    ledDriver.writeScreenBufferToMatrix(aMatrix, true, color);
-  }
-#endif
 }
 
 

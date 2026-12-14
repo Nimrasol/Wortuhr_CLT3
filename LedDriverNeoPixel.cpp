@@ -26,11 +26,7 @@
 // #define DEBUG
 #include "Debug.h"
 
-#ifdef MATRIX_XXL
-#define NUM_PIXEL 225
-#else
 #define NUM_PIXEL 115
-#endif
 
 /**
    Initialisierung.
@@ -300,15 +296,6 @@ byte LedDriverNeoPixel::getBrightness() {
 }
 
 /**
-   Anpassung der Groesse des Bildspeichers.
-
-   @param linesToWrite Wieviel Zeilen aus dem Bildspeicher sollen
-                       geschrieben werden?
-*/
-void LedDriverNeoPixel::setLinesToWrite(byte linesToWrite) {
-}
-
-/**
    Das Display einschalten.
 */
 void LedDriverNeoPixel::wakeUp() {
@@ -331,6 +318,19 @@ void LedDriverNeoPixel::clearData() {
   _strip->show();
 }
 
+void LedDriverNeoPixel::setPixelInScreenBuffer(byte x, byte y, word matrix[16]) {
+  matrix[y] |= 0b1000000000000000 >> x;
+}
+
+void LedDriverNeoPixel::demoTransition() {
+  _demoTransition = true;
+}
+
+void LedDriverNeoPixel::resetWheelPos() {
+  _wheelPos = 0;
+  _lastColorUpdate = millis();
+}
+
 /**
    Einen X/Y-koordinierten Pixel in der Matrix setzen.
 */
@@ -342,39 +342,7 @@ void LedDriverNeoPixel::_setPixel(byte x, byte y, uint32_t c) {
    Einen Pixel im Streifen setzten (die Eck-LEDs sind am Ende).
 */
 void LedDriverNeoPixel::_setPixel(byte num, uint32_t c) {
-  #ifdef MATRIX_XXL
-  if (num < 110) {
-    if ((num / 11) % 2 == 0) {
-      _strip->setPixelColor(num*2, c);
-      _strip->setPixelColor(num*2+1, c);
-    } else {
-      _strip->setPixelColor(((num / 11) * 22) + 21 - (num % 11)*2, c);
-      _strip->setPixelColor(((num / 11) * 22) + 21 - ((num % 11)*2 + 1), c);
-    }
-  } else {
-    switch (num) {
-      case 110:
-        _strip->setPixelColor(221, c);
-        break;
-      case 111:
-        _strip->setPixelColor(222, c);
-        break;
-      case 112:
-        _strip->setPixelColor(223, c);
-        break;
-      case 113:
-        _strip->setPixelColor(220, c);
-        break;
-      case 114:                         // die Alarm-LED
-        _strip->setPixelColor(224, c);
-        break;
-      default:
-        ;
-    }
-  }
-  #else
   _strip->setPixelColor(ledMapStrip(num), c);
-  #endif
 }
 
 /**

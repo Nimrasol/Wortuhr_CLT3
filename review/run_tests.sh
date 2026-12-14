@@ -5,7 +5,7 @@ set -e
 cd "$(dirname "$0")/.."
 mkdir -p review/build
 g++ -std=c++11 -O2 -Wall -Ireview -I. -o review/build/replay \
-    review/replay.cpp MyDCF77.cpp DCF77Helper.cpp TimeStamp.cpp MyRTC.cpp LDR.cpp
+    review/replay.cpp MyDCF77.cpp DCF77Helper.cpp TimeStamp.cpp MyRTC.cpp LDR.cpp Settings.cpp
 ./review/build/replay
 for model in 350 345; do
   g++ -std=c++11 -Wall -Ireview -I. -DCLOCK_MODEL=$model -o review/build/ledmap_$model review/ledmap_test.cpp
