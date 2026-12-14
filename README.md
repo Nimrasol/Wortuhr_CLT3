@@ -9,6 +9,9 @@ Based on the Qlockthree firmware by Christian Aschoff, Andreas Mueller and Manue
 Reworked in 2026: new DCF77 decoder, DCF77 reception menu, safer RTC and settings handling,
 host tests. Support for other boards and LED types was removed. Change log: `CODE_REVIEW.md`.
 
+> **📘 Full manual:** [docs/MANUAL.md](docs/MANUAL.md) describes hardware, build and flashing, operation,
+> the menus, DCF77 reception, configuration, troubleshooting and the source structure, with diagrams.
+
 The same firmware runs on the **CLT 3-50** and the **CLT 3-45**. Choose the model before you build,
 see [Choosing the clock model](#choosing-the-clock-model).
 
