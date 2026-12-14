@@ -1,0 +1,209 @@
+# Word Clock CLT 3-50 / CLT 3-45 (Qlockthree firmware)
+
+Firmware for a word clock built on the CLT board. An ATmega328P drives a NeoPixel strip
+behind a letter matrix and shows the time in words, in 5-minute steps. The four corner LEDs
+show the minutes in between. The time comes from a DS1307 real-time clock (RTC) and is set
+automatically by the DCF77 radio time signal.
+
+Based on the Qlockthree firmware by Christian Aschoff, Andreas Mueller and Manuel Bracher.
+Reworked in 2026: new DCF77 decoder, DCF77 reception menu, safer RTC and settings handling,
+host tests. Support for other boards and LED types was removed. Change log: `CODE_REVIEW.md`.
+
+The same firmware runs on the **CLT 3-50** and the **CLT 3-45**. Choose the model before you build,
+see [Choosing the clock model](#choosing-the-clock-model).
+
+## Hardware
+
+| Part | Pin |
+|---|---|
+| NeoPixel strip (SK6812 GRBW, 115 LEDs) | D13 |
+| DCF77 receiver output | D9 |
+| DCF77 status LED | D8 |
+| DS1307 SQW output (1 Hz interrupt) | D2 |
+| SQW status LED | D4 |
+| DS1307 SDA / SCL | A4 / A5 |
+| IR receiver | D10 |
+| Light sensor (LDR, inverted) | A3 |
+| Buttons Mode / M+ / H+ (active high) | D7 / D5 / D6 |
+| Bluetooth module (serial) | RX / TX, 57600 baud |
+
+The DCF77 decoder uses Timer1 as its time base (`MYDCF77_USE_TIMER1`); the IR receiver uses Timer2.
+Do not use `analogWrite()` on D9 or D10.
+
+## Build
+
+1. Arduino IDE, board **Arduino Uno** (ATmega328P, 16 MHz).
+2. Install the library **Adafruit NeoPixel** with the Library Manager. Wire and EEPROM come with the core.
+3. Open `CLT3-50_V_1_1.ino`.
+4. Choose the clock model in `Configuration.h` (see below) and check the other settings.
+5. Upload.
+
+### Choosing the clock model
+
+Both models use the same board, pins, LED type (SK6812 RGBW, 115 LEDs), RTC, receiver and remote control.
+They differ only in how the LED strip is laid behind the letters:
+
+| Model | `CLOCK_MODEL` | LED strip order |
+|---|---|---|
+| CLT 3-50 | `350` (default) | Row by row (11 LEDs per row), snake pattern |
+| CLT 3-45 | `345` | Column by column (10 LEDs per column), snake pattern; corner LEDs at other strip positions |
+
+In `Configuration.h`, set the line to your model:
+
+```cpp
+#define CLOCK_MODEL 345   // 350 = CLT 3-50, 345 = CLT 3-45
+```
+
+Any other value stops the build with an error. The serial output at startup shows the model in the
+firmware version (`CLT 3-50 V1.1` or `CLT 3-45 V1.1`).
+
+Check after the first upload: the time words must light up correctly, and between two 5-minute
+steps one more corner LED must light up each minute. If other letters light up, the wrong model is set.
+
+The settings in EEPROM are the same for both models, so you can switch the model without losing them.
+
+The firmware uses about 94 % of the flash memory. To free space, disable the languages you do not need
+(`ENABLE_LANGUAGE_*` in `Configuration.h`).
+
+## Operation
+
+**Buttons**
+
+- **Mode:** next display mode: time, seconds, brightness (skipped when the light sensor is on), display off.
+- **M+ / H+:** change the value shown in the current mode.
+- **M+ and H+ together:**
+  - in time mode: switch to night mode now (only inside the night window);
+  - with the display off: open the extended menu;
+  - with the display off, held for 5 s: reset all settings to their defaults.
+
+**Menu structure**
+
+```mermaid
+flowchart TD
+    subgraph STD["Standard modes"]
+        direction LR
+        NORMAL["Time in words"] -->|Mode| SECONDS["Seconds"]
+        SECONDS -->|Mode| BRIGHT["Brightness bar<br/>skipped when light sensor is on"]
+        BRIGHT -->|Mode| BLANK["Display off"]
+        BLANK -->|Mode| NORMAL
+    end
+
+    SECONDS -.->|"no key for FB seconds"| NORMAL
+    BRIGHT -.->|"no key for FB seconds"| NORMAL
+
+    NORMAL -->|"M+ and H+<br/>inside night window"| NIGHT["Night mode<br/>display off"]
+    NIGHT -->|"Mode, or end of night window:<br/>back to previous mode"| NORMAL
+    BLANK -->|"M+ and H+ held 5 s"| RESET["Reset all settings"] --> NORMAL
+    BLANK -->|"M+ and H+"| LDR
+
+    subgraph EXT["Extended menu: Mode = next item, M+ / H+ = change value"]
+        direction TB
+        LDR["A / M<br/>light sensor on/off"] --> TM["TM<br/>transition"]
+        TM --> COL["C / CC<br/>colour"]
+        COL --> CR["CR<br/>colour change speed"]
+        CR --> LANG["DE, CH, EN ...<br/>language"]
+        LANG --> TIME["Time in words<br/>set the time"]
+        TIME --> NOFF["NO FF<br/>night: display off at"]
+        NOFF --> NON["N ON<br/>night: display on at"]
+        NON --> FB["FB<br/>return delay"]
+        FB --> DCF["OK / DC / DI + %<br/>DCF77 reception"]
+    end
+
+    DCF -->|Mode| NORMAL
+```
+
+Optional modes (date, corner direction, time shift, LED test, DCF77 sync age, alarm, events) appear
+only when they are switched on in `Configuration.h`. In the night menus, the first M+ or H+ shows the
+set time; further presses change it.
+
+**Extended menu** (Mode moves to the next item)
+
+| Display | Setting |
+|---|---|
+| `A` / `M` | Brightness automatic (light sensor) or manual |
+| `TM` + `NO` / `FD` / `MX` / `SD` | Transition at the minute change: none, fade, matrix, slide |
+| `C` or `CC` + number | Colour, or colour change mode |
+| `CR` + number | Speed of the colour change |
+| `DE`, `CH`, `EN`, … | Language and dialect |
+| time in words | Set the time (H+ hours, M+ minutes) |
+| `NO` / `FF` | Night mode: display off at (H+ hours, M+ 5 minutes) |
+| `N` / `ON` | Night mode: display on at |
+| `FB` + number | Seconds until the clock returns to the time display (0 = never) |
+| `OK` / `DC` / `DI` + number | DCF77 reception, see below |
+
+**Remote control:** the CLT IR remote. A Bluetooth app can send the same codes as decimal numbers,
+one number per line.
+
+**Night mode:** between the off time and the on time the display is dark. This also improves DCF77
+reception. Setting both times to the same value disables night mode. A display that was switched off
+by hand stays off until it is switched on by hand.
+
+## DCF77 reception
+
+The decoder measures the length of each pulse (100 ms = 0, 200 ms = 1) and the time between pulses
+(1 s, 2 s at the start of a minute). A sliding 32 ms majority filter removes short spikes, for example
+from dimmed LEDs. A telegram counts only with exactly 59 bits, correct parity and a valid date.
+The clock is set when three telegrams agree with each other and with the elapsed time.
+
+**Reception menu** (last item of the extended menu):
+
+- **Top:** `OK` = valid telegram in the last 3 minutes. Otherwise `DC` (normal signal) or `DI` (inverted signal).
+- **Bottom:** reception quality, 0–99 %.
+- **Corners:** light up while a pulse is received. One short flash per second: good.
+  Always on: wrong polarity; press M+ or H+ to switch it. Flickering: interference.
+
+If reception is bad only while the LEDs are dimmed, the interference reaches the receiver itself:
+move the antenna away from the LED strip or filter the receiver's power supply.
+
+With `AUTO_JUMP_BLANK`, a display that was switched off by hand turns on again at the first
+successful synchronisation (after power-on, or after 10 minutes without one), never inside the night window.
+
+## Configuration
+
+All switches are in `Configuration.h`. The most important ones:
+
+| Switch | Meaning |
+|---|---|
+| `ENABLE_LANGUAGE_*` | Languages selectable in the menu |
+| `RGBW_LEDS` / `RGB_LEDS` | LED type |
+| `CLOCK_MODEL` | Clock model: `350` = CLT 3-50, `345` = CLT 3-45 |
+| `DS1307` / `DS3231` | RTC type |
+| `REMOTE_NO_REMOTE`, `REMOTE_BLUETOOTH` | Remote control options |
+| `AUTO_JUMP_BLANK`, `AUTO_JUMP_BLANK_GAP_MINUTES` | Wake the display on DCF77 synchronisation |
+| `MYDCF77_FILTER_MS`, `MYDCF77_PULSE_*` | DCF77 filter and pulse limits |
+| `MYDCF77_USE_TIMER1` | Timer1 as DCF77 time base (keeps counting while the LEDs update) |
+| `DCF77HELPER_*` | How many telegrams must agree before the clock is set |
+| `LED_TEST_INTRO_ENABLED` | Colour test for 8 s after power-on |
+
+## Tests
+
+On Linux or WSL:
+
+```sh
+sudo apt install g++ gcc-avr avr-libc arduino-core-avr
+sh review/run_tests.sh
+```
+
+- `review/replay.cpp`: host test with the original code of the DCF77 decoder, the plausibility check,
+  the calendar, the night window and the RTC register check. It simulates noise, dimmed LEDs,
+  missing pulses and invalid telegrams.
+- `review/avr/build.sh`: builds the firmware with avr-g++ for the ATmega328P and prints flash and RAM use.
+  The NeoPixel library is only a stub there, so the real firmware is about 1 KB larger.
+  `run_tests.sh` builds it twice: once for the CLT 3-50 and once with `CLOCK_MODEL=345`.
+- `review/dcf_sim.py`: Python model of the decoder for more noise scenarios (`python3 review/dcf_sim.py`).
+
+## Files
+
+| File | Content |
+|---|---|
+| `CLT3-50_V_1_1.ino` | Main program: pins, modes, menu, buttons, remote control |
+| `Configuration.h` | Compile-time settings |
+| `MyDCF77.*`, `DCF77Helper.*` | DCF77 decoder and plausibility check |
+| `MyRTC.*`, `TimeStamp.*` | Real-time clock and time calculations |
+| `LedDriver*.*`, `Transitions.*`, `Colors.h` | NeoPixel output, transitions, colours |
+| `Renderer.*`, `Woerter_*.h`, `Staben.h`, `Zahlen.h` | Words, letters and digits for each language |
+| `Settings.*` | Settings stored in EEPROM |
+| `LDR.*`, `Button.*` | Light sensor and buttons |
+| `MyIRremote*`, `IRTranslator*` | IR receiver and remote control codes |
+| `Alarm.*`, `Effects.*`, `Event*` | Optional features, disabled by default |
+| `review/` | Tests and build check |
