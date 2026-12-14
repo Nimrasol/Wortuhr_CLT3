@@ -18,6 +18,16 @@ see [Choosing the clock model](#choosing-the-clock-model).
 
 ![Top view of the clock with the controller board and the DCF77 receiver](docs/hardware-top.jpg)
 
+What the photos show:
+
+- **Letter matrix:** 11 × 10 cells with one RGBW LED each (110 pixels, 0–109). This is the grid the firmware drives.
+- **Corner modules:** four LEDs, one per corner, for the minutes between the 5-minute steps (pixels 110–113).
+- **DCF77 receiver:** the module at the top edge labelled "DCF", with its status LED on D8.
+- **Controller board:** the CLT board at the left edge, with the ATmega328P, the buttons and the light sensor. The DS1307, IR and Bluetooth parts are on this board; the photos do not show them clearly enough to name each one.
+- **Power:** the DC connector at the bottom edge.
+
+**Firmware fit:** The firmware is built for this layout. `LedDriverNeoPixel.cpp` defines 115 pixels (110 letter LEDs, 4 corner LEDs, 1 alarm LED at pixel 114), `Configuration.h` selects `RGBW_LEDS`, and the DCF77 and SQW status LEDs are enabled. The photos match the 110-LED matrix and the four corner LEDs. The alarm LED (pixel 114) is not clearly visible in the photos, so the photos alone do not confirm that LED. The firmware default is `CLOCK_MODEL 350` (CLT 3-50); the photos do not show whether the clock is a 3-50 or a 3-45.
+
 | Part | Pin |
 |---|---|
 | NeoPixel strip (SK6812 GRBW, 115 LEDs) | D13 |
