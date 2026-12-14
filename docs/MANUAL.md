@@ -217,7 +217,10 @@ The workflow `.github/workflows/build.yml` builds both models with `arduino-cli`
 - Each such push gets the next version, for example `v1.0.0`, then `v1.0.1`. The workflow creates the git tag
   and writes the version into `Version.h`.
 - Each release contains one HEX file per model, for example `CLT3-50_v1.0.3.hex` and
-  `CLT3-45_v1.0.3.hex`. Flash it with XLoader or avrdude (board Arduino Uno).
+  `CLT3-45_v1.0.3.hex`, plus the same files with a fixed name (`CLT3-50.hex`, `CLT3-45.hex`).
+  The latest stable one: [CLT3-50.hex](https://github.com/Nimrasol/Wortuhr_CLT3/releases/latest/download/CLT3-50.hex),
+  [CLT3-45.hex](https://github.com/Nimrasol/Wortuhr_CLT3/releases/latest/download/CLT3-45.hex).
+  How to flash them with XLoader or avrdude: [README](../README.md#download-and-flash).
 - Every new release is a **pre-release**. It becomes stable by hand: in GitHub, open
   **Actions > Build firmware > Run workflow** and enter the tag, or run
   `gh release edit v1.0.3 --prerelease=false --latest`.

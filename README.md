@@ -15,6 +15,43 @@ host tests. Support for other boards and LED types was removed. Change log: [doc
 The same firmware runs on the **CLT 3-50** and the **CLT 3-45**. Choose the model before you build,
 see [Choosing the clock model](#choosing-the-clock-model).
 
+## Download and flash
+
+Ready-built firmware of the latest stable release (no Arduino IDE needed):
+
+| Clock | Firmware |
+|---|---|
+| CLT 3-50 | [CLT3-50.hex](https://github.com/Nimrasol/Wortuhr_CLT3/releases/latest/download/CLT3-50.hex) |
+| CLT 3-45 | [CLT3-45.hex](https://github.com/Nimrasol/Wortuhr_CLT3/releases/latest/download/CLT3-45.hex) |
+
+Older versions and pre-releases: [all releases](https://github.com/Nimrasol/Wortuhr_CLT3/releases).
+Take the file for your clock: the two models wire their LEDs differently, so the wrong file lights the wrong letters.
+
+**Flash with XLoader (Windows)** – XLoader is part of the manufacturer's firmware package:
+
+1. Connect the clock to the PC with its USB cable and note the COM port (Device Manager > Ports).
+2. Start `XLoader.exe`. Hex file: the downloaded `.hex`. Device: **Uno(ATmega328)**. COM port: the one
+   from step 1. Baud rate: 115200 (set by the device).
+3. Click **Upload**. After a few seconds XLoader shows the number of bytes written; the clock restarts.
+
+**Flash with avrdude (Windows, Linux, macOS)** – avrdude comes with the Arduino IDE or as a package:
+
+```sh
+avrdude -p atmega328p -c arduino -P COM3 -b 115200 -D -U flash:w:CLT3-50.hex:i
+```
+
+Use your port instead of `COM3` (Linux: `/dev/ttyUSB0`, macOS: `/dev/cu.usbserial-...`) and the file of your clock.
+
+If the upload stops with a timeout or "not in sync":
+
+- Try 57600 baud (XLoader device **Duemilanove/Nano(ATmega328)**, avrdude `-b 57600`): older boards
+  have the older bootloader.
+- The Bluetooth module shares the serial line with USB. If it still fails, unplug the Bluetooth module
+  while flashing.
+
+Flashing keeps the settings in EEPROM (colour, language, night times, ...). After the restart the clock shows the
+time, and the serial monitor (57600 baud) shows the version, for example `Version: CLT 3-50 v1.0.8`.
+
 ## Hardware
 
 ![Front view of the clock: lit letter cells, controller board at the left edge](docs/hardware-front.jpg)
@@ -92,8 +129,9 @@ on every push to `main` that changes the firmware (changes only to `docs/` or `*
 
 - Each such push gets the next version: the first is `v1.0.0`, then `v1.0.1`, `v1.0.2`, and so on.
   The workflow creates the git tag and writes the version into the firmware (`Version.h`).
-- The release contains one HEX file per model, for example `CLT3-50_v1.0.3.hex` and `CLT3-45_v1.0.3.hex`.
-  Flash it with XLoader or avrdude (board Arduino Uno).
+- The release contains the HEX file of each model twice: with the version in the name (`CLT3-50_v1.0.3.hex`)
+  and with a fixed name (`CLT3-50.hex`) for the download links above.
+  How to flash: [Download and flash](#download-and-flash).
 - Every new release is a **pre-release**. It becomes stable only by hand: on GitHub open
   **Actions > Build firmware > Run workflow** and enter the tag, or run
   `gh release edit v1.0.3 --prerelease=false --latest`.

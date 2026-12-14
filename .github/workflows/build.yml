@@ -72,6 +72,8 @@ jobs:
               --build-property "compiler.cpp.extra_flags=-DCLOCK_MODEL=$model" \
               --output-dir "$RUNNER_TEMP/$model" .
             cp "$RUNNER_TEMP/$model/Wortuhr_CLT3.ino.hex" "out/${name}_${TAG}.hex"
+            # fixed name: README links to releases/latest/download/<name>.hex
+            cp "$RUNNER_TEMP/$model/Wortuhr_CLT3.ino.hex" "out/${name}.hex"
           done
           ls -l out
 
