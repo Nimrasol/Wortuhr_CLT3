@@ -54,6 +54,8 @@ time, and the serial monitor (57600 baud) shows the version, for example `Versio
 
 ## Hardware
 
+The CLT 3-50 and CLT 3-45 clocks are sold by [Leuchtbildshop](https://www.leuchtbildshop.net/).
+
 ![Front view of the clock: lit letter cells, controller board at the left edge](docs/hardware-front.jpg)
 
 ![Top view of the clock with the controller board and the DCF77 receiver](docs/hardware-top.jpg)
