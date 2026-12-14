@@ -93,39 +93,11 @@ on every push to `main`:
 
 **Menu structure**
 
-```mermaid
-flowchart TD
-    subgraph STD["Standard modes"]
-        direction LR
-        NORMAL["Time in words"] -->|Mode| SECONDS["Seconds"]
-        SECONDS -->|Mode| BRIGHT["Brightness bar<br/>skipped when light sensor is on"]
-        BRIGHT -->|Mode| BLANK["Display off"]
-        BLANK -->|Mode| NORMAL
-    end
+![Menu overview: standard modes, night mode, reset and the entry to the extended menu](docs/menu-overview.svg)
 
-    SECONDS -.->|"no key for FB seconds"| NORMAL
-    BRIGHT -.->|"no key for FB seconds"| NORMAL
+Extended menu (Mode = next item, M+ / H+ = change value; dashed = optional):
 
-    NORMAL -->|"M+ and H+<br/>inside night window"| NIGHT["Night mode<br/>display off"]
-    NIGHT -->|"Mode, or end of night window:<br/>back to previous mode"| NORMAL
-    BLANK -->|"M+ and H+ held 5 s"| RESET["Reset all settings"] --> NORMAL
-    BLANK -->|"M+ and H+"| LDR
-
-    subgraph EXT["Extended menu: Mode = next item, M+ / H+ = change value"]
-        direction TB
-        LDR["A / M<br/>light sensor on/off"] --> TM["TM<br/>transition"]
-        TM --> COL["C / CC<br/>colour"]
-        COL --> CR["CR<br/>colour change speed"]
-        CR --> LANG["DE, CH, EN ...<br/>language"]
-        LANG --> TIME["Time in words<br/>set the time"]
-        TIME --> NOFF["NO FF<br/>night: display off at"]
-        NOFF --> NON["N ON<br/>night: display on at"]
-        NON --> FB["FB<br/>return delay"]
-        FB --> DCF["OK / DC / DI + %<br/>DCF77 reception"]
-    end
-
-    DCF -->|Mode| NORMAL
-```
+![Extended menu in firmware order](docs/menu-extended.svg)
 
 Optional modes (date, corner direction, time shift, LED test, DCF77 sync age, alarm, events) appear
 only when they are switched on in `Configuration.h`. In the night menus, the first M+ or H+ shows the
