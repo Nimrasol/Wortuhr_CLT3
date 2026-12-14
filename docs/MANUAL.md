@@ -52,7 +52,8 @@ The DCF77 decoder uses Timer1 as its time base; the IR receiver uses Timer2.
 
 1. Install the Arduino IDE. Select the board **Arduino Uno**.
 2. Install the library **Adafruit NeoPixel** with the Library Manager.
-3. Open `CLT3-50_V_1_1.ino`.
+3. Open `Wortuhr_CLT3.ino`. The folder must have the same name, `Wortuhr_CLT3`; `git clone` does this.
+   A ZIP download from GitHub unpacks to `Wortuhr_CLT3-main`: rename that folder first.
 4. Set the clock model and any other switches in `Configuration.h` (see section 9).
 5. Upload.
 
@@ -77,7 +78,7 @@ After the first upload, check that the time words light up correctly and that on
 up each minute between two 5-minute steps. If the wrong letters light up, the wrong model is set.
 The settings in EEPROM are the same for both models, so switching the model keeps them.
 
-The firmware uses about 94 % of the flash memory. To free space, disable languages you do not need
+The firmware uses about 86 % of the flash memory. To free space, disable languages you do not need
 (`ENABLE_LANGUAGE_*`).
 
 ## 3. First start
@@ -258,13 +259,13 @@ sh review/run_tests.sh
 
 | File | Content |
 |---|---|
-| `CLT3-50_V_1_1.ino` | Main program: pins, modes, menu, buttons, remote control |
+| `Wortuhr_CLT3.ino` | Main program: pins, modes, menu, buttons, remote control |
 | `Configuration.h` | Compile-time settings |
 | `Version.h` | Firmware version (set by the build workflow) |
 | `.github/workflows/build.yml` | Builds both models and creates the releases |
 | `MyDCF77.*`, `DCF77Helper.*` | DCF77 decoder and plausibility check |
 | `MyRTC.*`, `TimeStamp.*` | Real-time clock and time calculations |
-| `LedDriver*.*`, `Transitions.*`, `Colors.h` | NeoPixel output, transitions, colours |
+| `LedDriver*.*`, `LedMap.h`, `Transitions.*`, `Colors.h` | NeoPixel output, transitions, colours |
 | `Renderer.*`, `Woerter_*.h`, `Staben.h`, `Zahlen.h` | Words, letters and digits for each language |
 | `Settings.*` | Settings stored in EEPROM |
 | `LDR.*`, `Button.*` | Light sensor and buttons |

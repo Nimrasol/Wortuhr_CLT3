@@ -37,7 +37,9 @@ Do not use `analogWrite()` on D9 or D10.
 
 1. Arduino IDE, board **Arduino Uno** (ATmega328P, 16 MHz).
 2. Install the library **Adafruit NeoPixel** with the Library Manager. Wire and EEPROM come with the core.
-3. Open `CLT3-50_V_1_1.ino`.
+   The releases are built with Arduino AVR core 1.8.8 and Adafruit NeoPixel 1.16.0.
+3. Open `Wortuhr_CLT3.ino`. The folder must have the same name, `Wortuhr_CLT3`; `git clone` does this.
+   A ZIP download from GitHub unpacks to `Wortuhr_CLT3-main`: rename that folder first.
 4. Choose the clock model in `Configuration.h` (see below) and check the other settings.
 5. Upload.
 
@@ -65,7 +67,7 @@ steps one more corner LED must light up each minute. If other letters light up, 
 
 The settings in EEPROM are the same for both models, so you can switch the model without losing them.
 
-The firmware uses about 94 % of the flash memory. To free space, disable the languages you do not need
+The firmware uses about 86 % of the flash memory. To free space, disable the languages you do not need
 (`ENABLE_LANGUAGE_*` in `Configuration.h`).
 
 ## Releases
@@ -177,6 +179,9 @@ sh review/run_tests.sh
 - `review/replay.cpp`: host test with the original code of the DCF77 decoder, the plausibility check,
   the calendar, the night window and the RTC register check. It simulates noise, dimmed LEDs,
   missing pulses and invalid telegrams.
+- `review/ledmap_test.cpp`: checks for both clock models that every letter, corner and the alarm LED
+  has its own LED in the strip (`LedMap.h`).
+- The build workflow runs these host tests before every release (`NO_AVR=1 sh review/run_tests.sh`).
 - `review/avr/build.sh`: builds the firmware with avr-g++ for the ATmega328P and prints flash and RAM use.
   The NeoPixel library is only a stub there, so the real firmware is about 1 KB larger.
   `run_tests.sh` builds it twice: once for the CLT 3-50 and once with `CLOCK_MODEL=345`.
@@ -186,13 +191,13 @@ sh review/run_tests.sh
 
 | File | Content |
 |---|---|
-| `CLT3-50_V_1_1.ino` | Main program: pins, modes, menu, buttons, remote control |
+| `Wortuhr_CLT3.ino` | Main program: pins, modes, menu, buttons, remote control |
 | `Configuration.h` | Compile-time settings |
 | `Version.h` | Firmware version (set by the build workflow) |
 | `.github/workflows/build.yml` | Builds both models and creates the releases |
 | `MyDCF77.*`, `DCF77Helper.*` | DCF77 decoder and plausibility check |
 | `MyRTC.*`, `TimeStamp.*` | Real-time clock and time calculations |
-| `LedDriver*.*`, `Transitions.*`, `Colors.h` | NeoPixel output, transitions, colours |
+| `LedDriver*.*`, `LedMap.h`, `Transitions.*`, `Colors.h` | NeoPixel output, transitions, colours |
 | `Renderer.*`, `Woerter_*.h`, `Staben.h`, `Zahlen.h` | Words, letters and digits for each language |
 | `Settings.*` | Settings stored in EEPROM |
 | `LDR.*`, `Button.*` | Light sensor and buttons |

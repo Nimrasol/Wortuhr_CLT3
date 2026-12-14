@@ -10,7 +10,7 @@ A=/usr/share/arduino/hardware/arduino/avr
 CORE=$A/cores/arduino; VAR=$A/variants/standard
 FL="-mmcu=atmega328p -DF_CPU=16000000L -DARDUINO=10819 -DARDUINO_AVR_UNO -DARDUINO_ARCH_AVR -Os -ffunction-sections -fdata-sections -w $EXTRA"
 INC="-I$CORE -I$VAR -I$A/libraries/Wire/src -I$A/libraries/Wire/src/utility -I$A/libraries/EEPROM/src -I$A/libraries/SPI/src -I$STUB -I$SRC"
-python3 $STUB/mkproto.py $SRC/CLT3-50_V_1_1.ino $W/sketch.cpp
+python3 $STUB/mkproto.py $SRC/Wortuhr_CLT3.ino $W/sketch.cpp
 n=0
 for f in $CORE/*.c $A/libraries/Wire/src/utility/*.c; do avr-gcc $FL $INC -c $f -o $W/obj/c$n.o; n=$((n+1)); done
 for f in $CORE/*.cpp $A/libraries/Wire/src/*.cpp $A/libraries/SPI/src/*.cpp; do avr-g++ -std=gnu++11 -fno-exceptions -fno-threadsafe-statics $FL $INC -c $f -o $W/obj/p$n.o; n=$((n+1)); done

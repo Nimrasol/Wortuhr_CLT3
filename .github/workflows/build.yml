@@ -29,9 +29,16 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Host tests
+        run: NO_AVR=1 sh review/run_tests.sh
+
       - name: Next version
         id: ver
         run: |
+          # a re-run of an already released commit must not create a second version
+          if [ -n "$(git tag --points-at HEAD 'v*')" ]; then
+            echo "Commit already released as $(git tag --points-at HEAD 'v*')"; exit 1
+          fi
           last=$(git tag -l 'v*.*.*' --sort=-v:refname | head -n1)
           if [ -z "$last" ]; then
             next=v1.0.0
@@ -47,23 +54,22 @@ jobs:
       - name: Install core and libraries
         run: |
           arduino-cli core update-index
-          arduino-cli core install arduino:avr
-          arduino-cli lib install "Adafruit NeoPixel"
+          arduino-cli core install arduino:avr@1.8.8
+          arduino-cli lib install "Adafruit NeoPixel@1.16.0"
 
       - name: Build CLT 3-50 and CLT 3-45
         env:
           TAG: ${{ steps.ver.outputs.tag }}
         run: |
-          # arduino-cli needs the folder to have the same name as the .ino file
-          mkdir -p sketch/CLT3-50_V_1_1 out
-          cp *.ino *.h *.cpp sketch/CLT3-50_V_1_1/
-          echo "#define FW_VERSION \"$TAG\"" > sketch/CLT3-50_V_1_1/Version.h
+          # the checkout folder is named Wortuhr_CLT3, like the sketch, so it builds in place
+          mkdir -p out
+          echo "#define FW_VERSION \"$TAG\"" > Version.h
           for model in 350 345; do
             name="CLT3-${model#3}"
             arduino-cli compile --fqbn arduino:avr:uno \
               --build-property "compiler.cpp.extra_flags=-DCLOCK_MODEL=$model" \
-              --output-dir "build/$model" sketch/CLT3-50_V_1_1
-            cp "build/$model/CLT3-50_V_1_1.ino.hex" "out/${name}_${TAG}.hex"
+              --output-dir "$RUNNER_TEMP/$model" .
+            cp "$RUNNER_TEMP/$model/Wortuhr_CLT3.ino.hex" "out/${name}_${TAG}.hex"
           done
           ls -l out
 
