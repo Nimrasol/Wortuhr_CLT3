@@ -14,6 +14,10 @@ see [Choosing the clock model](#choosing-the-clock-model).
 
 ## Hardware
 
+![Front view of the clock: lit letter cells, controller board at the left edge](docs/hardware-front.jpg)
+
+![Top view of the clock with the controller board and the DCF77 receiver](docs/hardware-top.jpg)
+
 | Part | Pin |
 |---|---|
 | NeoPixel strip (SK6812 GRBW, 115 LEDs) | D13 |
