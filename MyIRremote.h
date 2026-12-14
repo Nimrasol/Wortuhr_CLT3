@@ -65,6 +65,8 @@ class IRrecv
     int decode(decode_results *results);
     void enableIRIn();
     void resume();
+    // TRUE, solange kein IR-Signal einlaeuft (gesperrte Interrupts wuerden es zerstoeren).
+    bool isIdle();
   private:
     // These are called by decode
     int getRClevel(decode_results *results, int *offset, int *used, int t1);

@@ -413,6 +413,10 @@ void IRrecv::resume() {
   irparams.rawlen = 0;
 }
 
+bool IRrecv::isIdle() {
+  return (irparams.rcvstate == STATE_IDLE) || (irparams.rcvstate == STATE_STOP);
+}
+
 
 
 // Decodes the received IR message

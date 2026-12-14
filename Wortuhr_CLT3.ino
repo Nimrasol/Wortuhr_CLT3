@@ -635,11 +635,30 @@ void loop() {
   }
 
   //
+  // LED-Daten senden sperrt die Interrupts fuer 4,6 ms und zerstoert dabei ein einlaufendes IR-Signal.
+  // Deshalb waehrend eines IR-Signals kein Bild senden, hoechstens 150 ms lang (IR-Stoerlicht friert nichts ein).
+  //
+#ifndef REMOTE_NO_REMOTE
+  static unsigned long irBusySince = 0;
+  boolean holdFrame = false;
+  if (irrecv.isIdle()) {
+    irBusySince = 0;
+  } else {
+    if (irBusySince == 0) {
+      irBusySince = millis() | 1;
+    }
+    holdFrame = (millis() - irBusySince < 150);
+  }
+#else
+  const boolean holdFrame = false;
+#endif
+
+  //
   // needsUpdateFromRtc wird via Interrupt gesetzt ueber fallende
   // Flanke des SQW-Signals von der RTC.
   // Oder falls eine Tasten-Aktion eine sofortige Aktualisierung des Displays braucht.
   //
-  if (needsUpdateFromRtc) {
+  if (needsUpdateFromRtc && !holdFrame) {
     needsUpdateFromRtc = false;
 
     //
@@ -1196,7 +1215,7 @@ void loop() {
   /*
      Die Matrix auf die LEDs multiplexen, hier 'Refresh-Zyklen'.
   */
-  if ((mode != STD_MODE_BLANK) && (mode != STD_MODE_NIGHT)) {
+  if ((mode != STD_MODE_BLANK) && (mode != STD_MODE_NIGHT) && !holdFrame) {
     ledDriver.writeScreenBufferToMatrix(matrix, false, settings.getColor());
   }
 

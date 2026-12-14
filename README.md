@@ -191,7 +191,7 @@ sh review/run_tests.sh
 ```
 
 - `review/replay.cpp`: host test with the original code of the DCF77 decoder, the plausibility check,
-  the calendar, the night window and the RTC register check. It simulates noise, dimmed LEDs,
+  the calendar, the night window, the RTC register check and the light sensor scaling. It simulates noise, dimmed LEDs,
   missing pulses and invalid telegrams.
 - `review/ledmap_test.cpp`: checks for both clock models that every letter, corner and the alarm LED
   has its own LED in the strip (`LedMap.h`).

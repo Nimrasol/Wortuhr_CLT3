@@ -37,6 +37,7 @@ class LDR {
     byte _outputValue;
     int _min;
     int _max;
+    unsigned long _lastShrinkMs;
 };
 
 #endif

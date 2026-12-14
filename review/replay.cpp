@@ -3,6 +3,7 @@
 //   sh review/run_tests.sh  (g++, Linux/WSL)
 #include "DCF77Helper.h"
 #include "MyRTC.h"
+#include "LDR.h"
 #include <Wire.h>
 TwoWire Wire;
 uint8_t wireRegs[7];
@@ -10,6 +11,7 @@ bool wireChanging = false;
 uint8_t wireWritten[8];
 unsigned long nowUs;
 bool level;
+int analogValue;
 static int failures = 0;
 static int gJumpFrom = 1000;
 #define CHECK(c, msg) do { if (!(c)) { printf("FAIL: %s\n", msg); failures++; } else printf("ok:   %s\n", msg); } while (0)
@@ -152,6 +154,28 @@ int main() {
         wireChanging = true;
         CHECK(rtc.readTime() == RTC_BUS_ERROR && rtc.getMinutes() == 34, "RTC: wechselnde Lesungen -> Fehler, alte Werte bleiben");
         wireChanging = false;
+    }
+
+    {
+        // Lichtsensor: eine einzelne Extremmessung (Taschenlampe) darf die Skala nicht dauerhaft verbiegen.
+        LDR ldr(0, false);
+        nowUs = 0;
+        analogValue = 200; ldr.value();
+        analogValue = 700; byte day = ldr.value();
+        analogValue = 1020; ldr.value();
+        analogValue = 700; byte afterFlash = ldr.value();
+        CHECK(day == 100 && afterFlash < 70, "LDR: nach Taschenlampe ist Tageslicht zunaechst zu dunkel");
+        for (int d = 0; d < 2; d++) {   // zwei Tage: 16 h hell, 8 h dunkel
+            for (int m = 0; m < 24 * 60; m++) {
+                nowUs += 60000000UL;
+                analogValue = (m < 16 * 60) ? 700 : 200;
+                ldr.value();
+            }
+        }
+        analogValue = 700;
+        CHECK(ldr.value() == 100, "LDR: nach zwei Tagen gibt Tageslicht wieder 100 %");
+        analogValue = 200;
+        CHECK(ldr.value() == LDR_MIN_PERCENT, "LDR: Dunkelheit gibt weiterhin die Mindesthelligkeit");
     }
 
     printf("\n%s (%d Fehler)\n", failures ? "FEHLGESCHLAGEN" : "ALLE TESTS OK", failures);

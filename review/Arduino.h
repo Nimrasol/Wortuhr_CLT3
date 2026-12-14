@@ -15,3 +15,7 @@ extern bool level;
 inline int digitalRead(int) { return level; }
 inline unsigned long micros() { return nowUs; }
 inline unsigned long millis() { return nowUs/1000; }
+extern int analogValue;
+inline int analogRead(int) { return analogValue; }
+inline long map(long x, long a, long b, long c, long d) { return (x - a) * (d - c) / (b - a) + c; }
+#define constrain(v, lo, hi) ((v) < (lo) ? (lo) : ((v) > (hi) ? (hi) : (v)))
